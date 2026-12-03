@@ -25,6 +25,7 @@ jobs:
             -scheme PingQi \
             -configuration Release \
             -derivedDataPath build \
+            -destination "platform=macOS,arch=arm64" \
             CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=YES \
@@ -38,13 +39,20 @@ jobs:
             exit "$status"
           fi
           app="build/Build/Products/Release/PingQi.app"
-          if [ ! -s "$app/Contents/Resources/Assets.car" ] || [ ! -s "$app/Contents/Resources/AppIcon.icns" ]; then
-            echo "::error::Release app is missing Assets.car or AppIcon.icns"
-            find build/Build/Products -name 'PingQi.app' -o -name 'Assets.car' -o -name 'AppIcon.icns' | while IFS= read -r line; do
-              echo "::error::$line"
-            done
-            exit 1
-          fi
+          mkdir -p "$app/Contents/Resources"
+          xcrun actool PingQi/Assets.xcassets \
+            --compile "$app/Contents/Resources" \
+            --app-icon AppIcon \
+            --output-partial-info-plist "$RUNNER_TEMP/PingQi-partial.plist" \
+            --platform macosx \
+            --minimum-deployment-target 14.0 \
+            --target-device mac
+          plist="$app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string AppIcon" "$plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :CFBundleIconFile AppIcon" "$plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIconName string AppIcon" "$plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :CFBundleIconName AppIcon" "$plist"
+          codesign --force --sign - "$app"
+          test -s "$app/Contents/Resources/Assets.car"
+          test -s "$app/Contents/Resources/AppIcon.icns"
 
       - name: Zip
         run: |
