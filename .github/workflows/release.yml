@@ -43,17 +43,25 @@ jobs:
             find build/Build/Products -maxdepth 3 -type d | while IFS= read -r line; do note "$line"; done
             exit 1
           fi
-          mkdir -p "$app/Contents/Resources"
+          assets="$RUNNER_TEMP/pingqi-assets"
+          rm -rf "$assets"
+          mkdir -p "$assets" "$app/Contents/Resources"
           if ! xcrun actool PingQi/Assets.xcassets \
-            --compile "$app/Contents/Resources" \
+            --compile "$assets" \
             --app-icon AppIcon \
-            --output-partial-info-plist "$RUNNER_TEMP/PingQi-partial.plist" \
+            --output-partial-info-plist "$assets/partial.plist" \
             --platform macosx \
             --minimum-deployment-target 14.0 \
             --target-device mac > actool.log 2>&1; then
             tail -n 20 actool.log | while IFS= read -r line; do note "$line"; done
             exit 1
           fi
+          if [ ! -s "$assets/Assets.car" ] || [ ! -s "$assets/AppIcon.icns" ]; then
+            note "actool 没有产出资源"
+            ls -la "$assets" | while IFS= read -r line; do note "$line"; done
+            exit 1
+          fi
+          cp "$assets/Assets.car" "$assets/AppIcon.icns" "$app/Contents/Resources/"
           plist="$app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string AppIcon" "$plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :CFBundleIconFile AppIcon" "$plist"
           /usr/libexec/PlistBuddy -c "Add :CFBundleIconName string AppIcon" "$plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :CFBundleIconName AppIcon" "$plist"
