@@ -59,6 +59,10 @@ final class AppModel {
 
     @ObservationIgnored private var nextFire: [ReminderKind: Date] = [:]
     @ObservationIgnored private var restEnds: [ReminderKind: Date] = [:]
+    /// ⌘L 或菜单「现在开始」进来的休息，到点不自动关掉。
+    @ObservationIgnored private var heldRest: Set<ReminderKind> = []
+    @ObservationIgnored private var promptIndex: [ReminderKind: Int] = [:]
+    private(set) var restPrompt: [ReminderKind: String] = [:]
     @ObservationIgnored private var frozenCountdown: [ReminderKind: TimeInterval] = [:]
     @ObservationIgnored private var frozenRest: [ReminderKind: TimeInterval] = [:]
     @ObservationIgnored private var lockFrozenRest: [ReminderKind: TimeInterval] = [:]
@@ -194,6 +198,7 @@ final class AppModel {
 
     func isResting(_ kind: ReminderKind) -> Bool {
         guard let end = restEnds[kind] else { return false }
+        if heldRest.contains(kind) { return true }
         return end > tick
     }
 
@@ -244,12 +249,20 @@ final class AppModel {
     }
 
     func penaltyNote(_ kind: ReminderKind) -> String? {
-        guard penaltyEnabled, isResting(kind) else { return nil }
+        guard isResting(kind) else { return nil }
+        if heldRest.contains(kind), restRemaining(kind) <= 0 {
+            return "时间到了，自己结束"
+        }
+        guard penaltyEnabled else { return nil }
         if !canFinishRest(kind) { return "过半才能结束" }
         if !canSnooze(kind) { return "这轮不能再稍后" }
         let level = penaltyLevel[kind] ?? 0
         if level > 0 { return "拖延 \(level) 次，下次更早、休息更长" }
         return "稍后或提前结束会让下次更早、休息更长"
+    }
+
+    func restLine(_ kind: ReminderKind) -> String {
+        restPrompt[kind] ?? kind.overlayTitle
     }
 
     func restRemaining(_ kind: ReminderKind) -> TimeInterval {
@@ -293,6 +306,7 @@ final class AppModel {
         standRestSeconds = preset.standRest
         suppressPersist = false
         restEnds.removeAll()
+        heldRest.removeAll()
         frozenRest.removeAll()
         lockFrozenRest.removeAll()
         let now = Date()
@@ -317,7 +331,7 @@ final class AppModel {
         let now = Date()
         for kind in ReminderKind.allCases {
             if let end = restEnds[kind] {
-                frozenRest[kind] = max(1, end.timeIntervalSince(now))
+                frozenRest[kind] = frozenRemain(until: end, now: now, kind: kind)
                 restEnds[kind] = nil
             } else if let remain = lockFrozenRest[kind] {
                 frozenRest[kind] = remain
@@ -359,23 +373,29 @@ final class AppModel {
         syncPanel()
     }
 
-    /// ⌘L：优先开始眼睛休息。眼睛关着时改为站立活动。已经在休息或暂停中则不动。
+    /// ⌘L：优先开始眼睛休息。眼睛关着时改为站立活动。已经在休息或暂停中则不动。到点不自动结束。
     func beginQuickRest() {
         let kind: ReminderKind = isEnabled(.eyes) ? .eyes : .stand
         guard isEnabled(kind), !isResting(kind) else { return }
-        beginRest(kind, userInitiated: true)
+        beginRest(kind, userInitiated: true, holdsOpen: true)
     }
 
-    func beginRest(_ kind: ReminderKind, userInitiated: Bool) {
+    func beginRest(_ kind: ReminderKind, userInitiated: Bool, holdsOpen: Bool = false) {
         guard isEnabled(kind), !isPaused else { return }
         if !userInitiated && (screenLocked || isQuiet(at: Date())) { return }
         if !userInitiated && restEnds[kind] != nil { return }
+        rotatePrompt(kind)
         let now = Date()
         restEnds[kind] = now.addingTimeInterval(restDuration(kind))
         nextFire[kind] = nil
         frozenCountdown[kind] = nil
         frozenRest[kind] = nil
         lockFrozenRest[kind] = nil
+        if holdsOpen {
+            heldRest.insert(kind)
+        } else {
+            heldRest.remove(kind)
+        }
         tick = now
         if !userInitiated {
             notify(kind)
@@ -386,8 +406,9 @@ final class AppModel {
     }
 
     func finishRest(_ kind: ReminderKind, completed: Bool = false) {
+        let didFull = completed || (restEnds[kind] != nil && restRemaining(kind) <= 0.2)
         if penaltyEnabled {
-            if completed {
+            if didFull {
                 penaltyLevel[kind] = 0
             } else {
                 guard canFinishRest(kind) else { return }
@@ -437,7 +458,7 @@ final class AppModel {
         if screenLocked {
             for kind in ReminderKind.allCases {
                 if let end = restEnds[kind] {
-                    lockFrozenRest[kind] = max(1, end.timeIntervalSince(now))
+                    lockFrozenRest[kind] = frozenRemain(until: end, now: now, kind: kind)
                     restEnds[kind] = nil
                     changed = true
                 }
@@ -449,7 +470,7 @@ final class AppModel {
 
         for kind in ReminderKind.allCases where isEnabled(kind) {
             if let end = restEnds[kind] {
-                if now >= end {
+                if now >= end, !heldRest.contains(kind) {
                     finishRest(kind, completed: true)
                 }
                 continue
@@ -484,7 +505,7 @@ final class AppModel {
         if locked {
             for kind in ReminderKind.allCases {
                 if let end = restEnds[kind] {
-                    lockFrozenRest[kind] = max(1, end.timeIntervalSince(now))
+                    lockFrozenRest[kind] = frozenRemain(until: end, now: now, kind: kind)
                     restEnds[kind] = nil
                 }
             }
@@ -521,7 +542,11 @@ final class AppModel {
             "standPenalty": penaltyLevel[.stand] ?? 0,
             "eyesSnoozes": snoozeCount[.eyes] ?? 0,
             "standSnoozes": snoozeCount[.stand] ?? 0,
+            "eyesHeld": heldRest.contains(.eyes),
+            "standHeld": heldRest.contains(.stand),
         ]
+        if let index = promptIndex[.eyes] { raw["eyesPromptIndex"] = index }
+        if let index = promptIndex[.stand] { raw["standPromptIndex"] = index }
         func putDate(_ key: String, _ date: Date?) {
             if let date { raw[key] = date.timeIntervalSince1970 }
         }
@@ -572,6 +597,10 @@ final class AppModel {
         penaltyLevel[.stand] = min(4, int("standPenalty", 0))
         snoozeCount[.eyes] = min(2, int("eyesSnoozes", 0))
         snoozeCount[.stand] = min(2, int("standSnoozes", 0))
+        if bool("eyesHeld", false) { heldRest.insert(.eyes) }
+        if bool("standHeld", false) { heldRest.insert(.stand) }
+        if raw["eyesPromptIndex"] != nil { restorePrompt(.eyes, index: int("eyesPromptIndex", 0)) }
+        if raw["standPromptIndex"] != nil { restorePrompt(.stand, index: int("standPromptIndex", 0)) }
         soundEnabled = bool("soundEnabled", true)
         quietEnabled = bool("quietEnabled", false)
         quietStartMinutes = int("quietStartMinutes", 22 * 60)
@@ -612,7 +641,7 @@ final class AppModel {
                 restEnds[kind] = now.addingTimeInterval(remain)
                 lockFrozenRest[kind] = nil
             }
-            if let end = restEnds[kind], end <= now {
+            if let end = restEnds[kind], end <= now, !heldRest.contains(kind) {
                 let next = end.addingTimeInterval(interval(kind))
                 restEnds[kind] = nil
                 if nextFire[kind] == nil {
@@ -667,8 +696,33 @@ final class AppModel {
 
     private func clearRest(_ kind: ReminderKind) {
         restEnds[kind] = nil
+        heldRest.remove(kind)
         frozenRest[kind] = nil
         lockFrozenRest[kind] = nil
+    }
+
+    private func rotatePrompt(_ kind: ReminderKind) {
+        let lines = kind.prompts
+        guard !lines.isEmpty else { return }
+        let next = promptIndex[kind].map { ($0 + 1) % lines.count } ?? 0
+        promptIndex[kind] = next
+        var shown = restPrompt
+        shown[kind] = lines[next]
+        restPrompt = shown
+    }
+
+    private func restorePrompt(_ kind: ReminderKind, index: Int) {
+        let lines = kind.prompts
+        guard !lines.isEmpty else { return }
+        let current = ((index % lines.count) + lines.count) % lines.count
+        promptIndex[kind] = current
+        restPrompt[kind] = lines[current]
+    }
+
+    private func frozenRemain(until end: Date, now: Date, kind: ReminderKind) -> TimeInterval {
+        let remain = end.timeIntervalSince(now)
+        if heldRest.contains(kind) { return max(0, remain) }
+        return max(1, remain)
     }
 
     private func applyFrozen(now: Date) {
@@ -802,7 +856,7 @@ final class AppModel {
 
     private func notify(_ kind: ReminderKind) {
         let content = UNMutableNotificationContent()
-        content.title = kind.overlayTitle
+        content.title = restLine(kind)
         content.body = kind.instruction
         content.threadIdentifier = "pingqi"
         let request = UNNotificationRequest(

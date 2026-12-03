@@ -31,7 +31,7 @@ struct SettingsView: View {
         ScrollView {
             Form {
                     Section {
-                        Text("菜单栏里的屏憩按你设的间隔提醒。眼睛看远处，人站起来走一走。按 ⌘L 立刻开始休息。")
+                        Text("菜单栏里的屏憩按你设的间隔提醒。眼睛看远处，人站起来走一走。按 ⌘L 立刻开始休息，到点不会自己关掉。")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

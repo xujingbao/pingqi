@@ -64,7 +64,7 @@ struct RestOverlayView: View {
                 .font(.caption.weight(.medium))
                 .tracking(6)
                 .foregroundStyle(.white.opacity(0.82))
-            Text(kind.overlayTitle)
+            Text(model.restLine(kind))
                 .font(.system(size: 28, weight: .semibold))
                 .foregroundStyle(.white)
 

@@ -150,7 +150,7 @@ private struct ReminderCard: View {
                     if model.isResting(kind) {
                         model.finishRest(kind)
                     } else {
-                        model.beginRest(kind, userInitiated: true)
+                        model.beginRest(kind, userInitiated: true, holdsOpen: true)
                     }
                 }
                 .disabled(!enabled || model.isPaused || (model.isResting(kind) && !model.canFinishRest(kind)))
