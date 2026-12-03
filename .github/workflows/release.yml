@@ -24,13 +24,9 @@ jobs:
             -scheme PingQi \
             -configuration Release \
             -derivedDataPath build \
-            -destination "generic/platform=macOS" \
-            ARCHS="arm64 x86_64" \
-            ONLY_ACTIVE_ARCH=NO \
-            CODE_SIGN_IDENTITY="-" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=YES \
             build
+          test -s build/Build/Products/Release/PingQi.app/Contents/Resources/Assets.car
+          test -s build/Build/Products/Release/PingQi.app/Contents/Resources/AppIcon.icns
 
       - name: Zip
         run: |
@@ -46,8 +42,11 @@ jobs:
         run: |
           set -euo pipefail
           version="${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release delete "$GITHUB_REF_NAME" --yes --repo "$GITHUB_REPOSITORY"
+          fi
           gh release create "$GITHUB_REF_NAME" \
             "PingQi-${version}-macOS.zip" \
             --repo "$GITHUB_REPOSITORY" \
             --title "屏憩 ${version}" \
-            --notes "菜单栏休息提醒。解压后把 PingQi.app 放进「应用程序」。第一次打开若被系统拦住，在访达里按住 Control 点 PingQi.app，再选「打开」。"
+            --notes "菜单栏休息提醒，Apple Silicon。解压后把 PingQi.app 放进「应用程序」。第一次打开若被系统拦住，在访达里按住 Control 点 PingQi.app，再选「打开」。"
