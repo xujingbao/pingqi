@@ -14,19 +14,37 @@ jobs:
     runs-on: xcode-27
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Build
         run: |
           set -euo pipefail
+          set +e
           xcodebuild \
             -project PingQi.xcodeproj \
             -scheme PingQi \
             -configuration Release \
             -derivedDataPath build \
-            build
-          test -s build/Build/Products/Release/PingQi.app/Contents/Resources/Assets.car
-          test -s build/Build/Products/Release/PingQi.app/Contents/Resources/AppIcon.icns
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=YES \
+            build > build.log 2>&1
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ]; then
+            grep -E "error:" build.log | tail -30 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit "$status"
+          fi
+          app="build/Build/Products/Release/PingQi.app"
+          if [ ! -s "$app/Contents/Resources/Assets.car" ] || [ ! -s "$app/Contents/Resources/AppIcon.icns" ]; then
+            echo "::error::Release app is missing Assets.car or AppIcon.icns"
+            find build/Build/Products -name 'PingQi.app' -o -name 'Assets.car' -o -name 'AppIcon.icns' | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          fi
 
       - name: Zip
         run: |
