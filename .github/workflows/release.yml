@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: macOS
+    runs-on: xcode-27
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project PingQi.xcodeproj \
+            -scheme PingQi \
+            -configuration Release \
+            -derivedDataPath build \
+            -destination "generic/platform=macOS" \
+            ARCHS="arm64 x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=YES \
+            build
+
+      - name: Zip
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          ditto -c -k --keepParent \
+            build/Build/Products/Release/PingQi.app \
+            "PingQi-${version}-macOS.zip"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" \
+            "PingQi-${version}-macOS.zip" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "屏憩 ${version}" \
+            --notes "菜单栏休息提醒。解压后把 PingQi.app 放进「应用程序」。第一次打开若被系统拦住，在访达里按住 Control 点 PingQi.app，再选「打开」。"

@@ -1,0 +1,350 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1910281ABA1A3C1D8BCF5A91 /* MenuContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C12BA8597383969191FF0C0A /* MenuContentView.swift */; };
+		1D446CE9776E2B0A2DC52606 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B25846DB859E434604EDD23C /* SettingsView.swift */; };
+		408EB62ACE6931ED70D70A15 /* ReminderKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A64CA48664321BEAEA1047A /* ReminderKind.swift */; };
+		4D8EC27BD232C6993203DC2A /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA7A772239B9ACAF495FAE20 /* AppModel.swift */; };
+		5E4872D64218EA176D2B5813 /* WallpaperCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56DE2BFBF6087BE07FFFB348 /* WallpaperCatalog.swift */; };
+		696ECE9682FBAB9C96EC4D50 /* RestOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 505B313783E4D89F74E95480 /* RestOverlay.swift */; };
+		753CA21C185CDD173EB4585D /* AerialCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EC192E8FC641AAAD8492A21 /* AerialCatalog.swift */; };
+		9481E7B00B26488A1E0AF2D2 /* PingQiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35425FC0CB1C549321093888 /* PingQiApp.swift */; };
+		BD66DABB2538EC09314BE84D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 36513BB235C22AA5DA6328E6 /* Assets.xcassets */; };
+		CEA976DB5318E2014D5A523C /* RestHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6B2DFA6C18F6C2526DE8A26 /* RestHotKey.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		1EC192E8FC641AAAD8492A21 /* AerialCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AerialCatalog.swift; sourceTree = "<group>"; };
+		2251000255F5844D8361D6ED /* PingQi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PingQi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		35425FC0CB1C549321093888 /* PingQiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PingQiApp.swift; sourceTree = "<group>"; };
+		36513BB235C22AA5DA6328E6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4A64CA48664321BEAEA1047A /* ReminderKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderKind.swift; sourceTree = "<group>"; };
+		505B313783E4D89F74E95480 /* RestOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestOverlay.swift; sourceTree = "<group>"; };
+		56DE2BFBF6087BE07FFFB348 /* WallpaperCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperCatalog.swift; sourceTree = "<group>"; };
+		B25846DB859E434604EDD23C /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		BA7A772239B9ACAF495FAE20 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		C12BA8597383969191FF0C0A /* MenuContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuContentView.swift; sourceTree = "<group>"; };
+		C6B2DFA6C18F6C2526DE8A26 /* RestHotKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestHotKey.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		262C938E6CB3CFF501B462D5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				2251000255F5844D8361D6ED /* PingQi.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		2E6886418EB31A8E081D3737 /* PingQi */ = {
+			isa = PBXGroup;
+			children = (
+				1EC192E8FC641AAAD8492A21 /* AerialCatalog.swift */,
+				BA7A772239B9ACAF495FAE20 /* AppModel.swift */,
+				36513BB235C22AA5DA6328E6 /* Assets.xcassets */,
+				C12BA8597383969191FF0C0A /* MenuContentView.swift */,
+				35425FC0CB1C549321093888 /* PingQiApp.swift */,
+				4A64CA48664321BEAEA1047A /* ReminderKind.swift */,
+				C6B2DFA6C18F6C2526DE8A26 /* RestHotKey.swift */,
+				505B313783E4D89F74E95480 /* RestOverlay.swift */,
+				B25846DB859E434604EDD23C /* SettingsView.swift */,
+				56DE2BFBF6087BE07FFFB348 /* WallpaperCatalog.swift */,
+			);
+			path = PingQi;
+			sourceTree = "<group>";
+		};
+		BBECAEB810D37D79CEDF777E = {
+			isa = PBXGroup;
+			children = (
+				2E6886418EB31A8E081D3737 /* PingQi */,
+				262C938E6CB3CFF501B462D5 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		42115B8CCD33658FFBD44F6F /* PingQi */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4BFF62BFF87E76FA3E1D676D /* Build configuration list for PBXNativeTarget "PingQi" */;
+			buildPhases = (
+				359602246C7BCD8F63759EAA /* Sources */,
+				6E3D7463187B0153EE690B7F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PingQi;
+			packageProductDependencies = (
+			);
+			productName = PingQi;
+			productReference = 2251000255F5844D8361D6ED /* PingQi.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1AB42FF275BCA93EC9BCFF91 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					42115B8CCD33658FFBD44F6F = {
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 74F8B510317ABEB304EB56DA /* Build configuration list for PBXProject "PingQi" */;
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = BBECAEB810D37D79CEDF777E;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 262C938E6CB3CFF501B462D5 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				42115B8CCD33658FFBD44F6F /* PingQi */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6E3D7463187B0153EE690B7F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BD66DABB2538EC09314BE84D /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		359602246C7BCD8F63759EAA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				753CA21C185CDD173EB4585D /* AerialCatalog.swift in Sources */,
+				4D8EC27BD232C6993203DC2A /* AppModel.swift in Sources */,
+				1910281ABA1A3C1D8BCF5A91 /* MenuContentView.swift in Sources */,
+				9481E7B00B26488A1E0AF2D2 /* PingQiApp.swift in Sources */,
+				408EB62ACE6931ED70D70A15 /* ReminderKind.swift in Sources */,
+				CEA976DB5318E2014D5A523C /* RestHotKey.swift in Sources */,
+				696ECE9682FBAB9C96EC4D50 /* RestOverlay.swift in Sources */,
+				1D446CE9776E2B0A2DC52606 /* SettingsView.swift in Sources */,
+				5E4872D64218EA176D2B5813 /* WallpaperCatalog.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		17B6204ECC6DD37B1C1B9D10 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		2AE4E0E2305F0D15C67B1415 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PingQi/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xujingbao.pingqi;
+				PRODUCT_NAME = PingQi;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		D3544F70789E4C855A2E2F09 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F70289F8B6C20457AC26E6F6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PingQi/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xujingbao.pingqi;
+				PRODUCT_NAME = PingQi;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4BFF62BFF87E76FA3E1D676D /* Build configuration list for PBXNativeTarget "PingQi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F70289F8B6C20457AC26E6F6 /* Debug */,
+				2AE4E0E2305F0D15C67B1415 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		74F8B510317ABEB304EB56DA /* Build configuration list for PBXProject "PingQi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D3544F70789E4C855A2E2F09 /* Debug */,
+				17B6204ECC6DD37B1C1B9D10 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1AB42FF275BCA93EC9BCFF91 /* Project object */;
+}
