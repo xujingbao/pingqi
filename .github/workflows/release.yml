@@ -19,13 +19,13 @@ jobs:
       - name: Build
         run: |
           set -euo pipefail
+          note() { echo "::error::$*"; }
           set +e
           xcodebuild \
             -project PingQi.xcodeproj \
             -scheme PingQi \
             -configuration Release \
             -derivedDataPath build \
-            -destination "platform=macOS,arch=arm64" \
             CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=YES \
@@ -33,26 +33,39 @@ jobs:
           status=$?
           set -e
           if [ "$status" -ne 0 ]; then
-            grep -E "error:" build.log | tail -30 | while IFS= read -r line; do
-              echo "::error::$line"
-            done
+            grep -E "error:" build.log | tail -20 | while IFS= read -r line; do note "$line"; done
+            tail -n 15 build.log | while IFS= read -r line; do note "$line"; done
             exit "$status"
           fi
-          app="build/Build/Products/Release/PingQi.app"
+          app="$(find build/Build/Products -type d -name 'PingQi.app' -print -quit)"
+          if [ -z "$app" ] || [ ! -x "$app/Contents/MacOS/PingQi" ]; then
+            note "没有找到可签名的 PingQi.app"
+            find build/Build/Products -maxdepth 3 -type d | while IFS= read -r line; do note "$line"; done
+            exit 1
+          fi
           mkdir -p "$app/Contents/Resources"
-          xcrun actool PingQi/Assets.xcassets \
+          if ! xcrun actool PingQi/Assets.xcassets \
             --compile "$app/Contents/Resources" \
             --app-icon AppIcon \
             --output-partial-info-plist "$RUNNER_TEMP/PingQi-partial.plist" \
             --platform macosx \
             --minimum-deployment-target 14.0 \
-            --target-device mac
+            --target-device mac > actool.log 2>&1; then
+            tail -n 20 actool.log | while IFS= read -r line; do note "$line"; done
+            exit 1
+          fi
           plist="$app/Contents/Info.plist"
           /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string AppIcon" "$plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :CFBundleIconFile AppIcon" "$plist"
           /usr/libexec/PlistBuddy -c "Add :CFBundleIconName string AppIcon" "$plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :CFBundleIconName AppIcon" "$plist"
-          codesign --force --sign - "$app"
-          test -s "$app/Contents/Resources/Assets.car"
-          test -s "$app/Contents/Resources/AppIcon.icns"
+          if ! codesign --force --sign - "$app" > codesign.log 2>&1; then
+            tail -n 20 codesign.log | while IFS= read -r line; do note "$line"; done
+            exit 1
+          fi
+          if [ ! -s "$app/Contents/Resources/Assets.car" ] || [ ! -s "$app/Contents/Resources/AppIcon.icns" ]; then
+            note "资源仍未写入 $app"
+            find "$app/Contents/Resources" -maxdepth 1 | while IFS= read -r line; do note "$line"; done
+            exit 1
+          fi
 
       - name: Zip
         run: |
