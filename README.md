@@ -6,7 +6,7 @@
 
 ## 安装
 
-从 [Releases](https://github.com/xujingbao/pingqi/releases) 下载 `PingQi-1.0.0-macOS.zip`，解压后把 `PingQi.app` 放进「应用程序」。
+从 [屏憩主页](https://uecstudio.com/pingqi/) 下载 `PingQi-1.0.1-macOS.zip`，解压后把 `PingQi.app` 放进「应用程序」。
 
 当前安装包是 Apple Silicon。第一次打开若被系统拦住，在访达里按住 Control 点 `PingQi.app`，再选「打开」。
 

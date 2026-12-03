@@ -26,10 +26,17 @@ struct PingQiApp: App {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.accessory)
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         AppModel.shared.start()
         RestHotKey.install()
+        DispatchQueue.main.async {
+            RestHotKey.reinstall()
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
