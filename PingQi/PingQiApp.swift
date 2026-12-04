@@ -13,7 +13,7 @@ struct PingQiApp: App {
         }
         .menuBarExtraStyle(.window)
 
-        Window("屏憩设置", id: "settings") {
+        Window(Language.s("屏憩设置", "PingQi Settings"), id: "settings") {
             SettingsView(model: AppModel.shared)
         }
         .windowResizability(.contentMinSize)

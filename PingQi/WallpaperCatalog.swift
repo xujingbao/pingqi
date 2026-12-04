@@ -15,8 +15,20 @@ struct WallpaperItem: Identifiable, Equatable {
 
     var id: String { key }
 
+    @MainActor
+    var displayTitle: String {
+        switch source {
+        case .painting(let background):
+            background.title
+        case .file where title == "地平线":
+            Language.s("地平线", "Horizon")
+        default:
+            title
+        }
+    }
+
     static func painting(_ background: RestBackground) -> WallpaperItem {
-        WallpaperItem(key: "builtin:\(background.rawValue)", title: background.title, source: .painting(background))
+        WallpaperItem(key: "builtin:\(background.rawValue)", title: background.rawValue, source: .painting(background))
     }
 
     static func file(_ url: URL, title: String) -> WallpaperItem {
@@ -32,6 +44,11 @@ struct WallpaperGroup: Identifiable {
     let title: String
     let items: [WallpaperItem]
     var id: String { title }
+
+    @MainActor
+    var displayTitle: String {
+        title == "山水插画" ? Language.s("山水插画", "Ink landscapes") : title
+    }
 }
 
 enum WallpaperCatalog {
@@ -216,13 +233,16 @@ struct WallpaperSettingsSection: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                Text("自然景观选中后在后台缓存。没下完就先在线播放，下完后直接用本地原片。地平线是静态 4K。山水插画是另外画的。")
+                Text(Language.s(
+                    "自然景观选中后在后台缓存。没下完就先在线播放，下完后直接用本地原片。地平线是静态 4K。山水插画是另外画的。",
+                    "A landscape is cached in the background after you choose it. Until it finishes, it plays online. Horizon is a still 4K picture. The ink landscapes are drawn separately."
+                ))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(WallpaperCatalog.groups) { group in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(group.title)
+                        Text(group.displayTitle)
                             .font(.headline)
                         LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
                             ForEach(group.items) { item in
@@ -241,6 +261,7 @@ struct WallpaperSettingsSection: View {
     }
 }
 
+@MainActor
 private enum AerialCacheMark: Equatable {
     case remote
     case downloading
@@ -256,9 +277,9 @@ private enum AerialCacheMark: Equatable {
 
     var label: String {
         switch self {
-        case .remote: "未缓存"
-        case .downloading: "下载中"
-        case .cached: "已缓存"
+        case .remote: Language.s("未缓存", "Not cached")
+        case .downloading: Language.s("下载中", "Downloading")
+        case .cached: Language.s("已缓存", "Cached")
         }
     }
 
@@ -307,7 +328,7 @@ private struct WallpaperThumb: View {
                                 .accessibilityLabel(mark.label)
                         }
                     }
-                Text(item.title)
+                Text(item.displayTitle)
                     .font(.caption2)
                     .foregroundStyle(.primary)
                     .lineLimit(1)
@@ -319,10 +340,14 @@ private struct WallpaperThumb: View {
     }
 
     private var accessibilityText: String {
-        var text = selected ? "\(item.title)，已选中" : item.title
-        if let mark = cacheMark {
-            text += "，\(mark.label)"
+        let name = item.displayTitle
+        if Language.chinese {
+            var text = selected ? "\(name)，已选中" : name
+            if let mark = cacheMark { text += "，\(mark.label)" }
+            return text
         }
+        var text = selected ? "\(name), selected" : name
+        if let mark = cacheMark { text += ", \(mark.label)" }
         return text
     }
 

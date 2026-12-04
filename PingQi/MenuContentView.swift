@@ -31,13 +31,17 @@ struct MenuContentView: View {
         }
         .padding(14)
         .frame(width: 332)
-        .onAppear { model.start() }
+        .preferredColorScheme(model.theme.colorScheme)
+        .onAppear {
+            model.start()
+            model.theme.apply()
+        }
     }
 
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("屏憩")
+                Text(Language.s("屏憩", "PingQi"))
                     .font(.headline)
                 Text(model.headerSubtitle)
                     .font(.caption)
@@ -52,16 +56,16 @@ struct MenuContentView: View {
     @ViewBuilder
     private var pauseControl: some View {
         if model.isPaused {
-            Button("继续") { model.resume() }
+            Button(Language.s("继续", "Resume")) { model.resume() }
                 .controlSize(.small)
         } else {
             Menu {
-                Button("15 分钟") { model.pause(minutes: 15) }
-                Button("30 分钟") { model.pause(minutes: 30) }
-                Button("1 小时") { model.pause(minutes: 60) }
-                Button("2 小时") { model.pause(minutes: 120) }
+                Button(Language.s("15 分钟", "15 minutes")) { model.pause(minutes: 15) }
+                Button(Language.s("30 分钟", "30 minutes")) { model.pause(minutes: 30) }
+                Button(Language.s("1 小时", "1 hour")) { model.pause(minutes: 60) }
+                Button(Language.s("2 小时", "2 hours")) { model.pause(minutes: 120) }
             } label: {
-                Label("暂停", systemImage: "pause.fill")
+                Label(Language.s("暂停", "Pause"), systemImage: "pause.fill")
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
@@ -71,15 +75,15 @@ struct MenuContentView: View {
 
     private var footer: some View {
         HStack {
-            Button("设置…") { openSettings() }
+            Button(Language.s("设置…", "Settings…")) { openSettings() }
                 .buttonStyle(.bordered)
             Spacer()
-            Text("⌘L 休息")
+            Text(Language.s("⌘L 休息", "⌘L rest"))
                 .font(.caption)
                 .foregroundStyle(.tertiary)
-                .help("立刻开始休息")
+                .help(Language.s("立刻开始休息", "Start a rest now"))
             Spacer()
-            Button("退出") { NSApp.terminate(nil) }
+            Button(Language.s("退出", "Quit")) { NSApp.terminate(nil) }
                 .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
         }
@@ -100,7 +104,7 @@ struct MenuContentView: View {
     }
 
     private var settingsWindow: NSWindow? {
-        NSApp.windows.first { $0.title == "屏憩设置" }
+        Language.settingsWindow
     }
 }
 
@@ -114,10 +118,10 @@ private struct ReminderCard: View {
             HStack(spacing: 10) {
                 ZStack {
                     Circle()
-                        .fill(kind.accent.opacity(0.16))
+                        .fill(model.skin.accent(for: kind).opacity(0.16))
                         .frame(width: 32, height: 32)
                     Image(systemName: kind.symbol)
-                        .foregroundStyle(kind.accent)
+                        .foregroundStyle(model.skin.accent(for: kind))
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(kind.title)
@@ -142,11 +146,11 @@ private struct ReminderCard: View {
                 Text(model.primaryLabel(for: kind))
                     .font(enabled ? .system(size: 26, weight: .semibold, design: .rounded) : .title3)
                     .monospacedDigit()
-                    .foregroundStyle(model.isResting(kind) ? kind.accent : .primary)
+                    .foregroundStyle(model.isResting(kind) ? model.skin.accent(for: kind) : .primary)
             }
 
             HStack(spacing: 8) {
-                Button(model.isResting(kind) ? (model.canFinishRest(kind) ? "结束" : "未过半") : "现在开始") {
+                Button(model.isResting(kind) ? (model.canFinishRest(kind) ? Language.s("结束", "End") : Language.s("未过半", "Not halfway")) : Language.s("现在开始", "Start now")) {
                     if model.isResting(kind) {
                         model.finishRest(kind)
                     } else {
@@ -154,16 +158,16 @@ private struct ReminderCard: View {
                     }
                 }
                 .disabled(!enabled || model.isPaused || (model.isResting(kind) && !model.canFinishRest(kind)))
-                Button("重置") { model.reset(kind) }
+                Button(Language.s("重置", "Reset")) { model.reset(kind) }
                     .disabled(!enabled)
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
-            .tint(kind.accent)
+            .tint(model.skin.accent(for: kind))
         }
         .padding(12)
         .background(
-            kind.accent.opacity(enabled ? 0.09 : 0.04),
+            model.skin.accent(for: kind).opacity(enabled ? 0.09 : 0.04),
             in: RoundedRectangle(cornerRadius: 14, style: .continuous)
         )
     }

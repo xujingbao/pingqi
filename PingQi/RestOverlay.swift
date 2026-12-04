@@ -60,7 +60,7 @@ struct RestOverlayView: View {
         let timeSize: CGFloat = active.count > 1 ? 48 : 68
 
         return VStack(spacing: 22) {
-            Text("屏憩")
+            Text(Language.s("屏憩", "PingQi"))
                 .font(.caption.weight(.medium))
                 .tracking(6)
                 .foregroundStyle(.white.opacity(0.82))
@@ -81,7 +81,9 @@ struct RestOverlayView: View {
                     .foregroundStyle(.white)
             }
             .frame(width: ring, height: ring)
-            .accessibilityLabel("\(kind.title)还剩 \(ClockFormat.words(max(0, Int(remain))))")
+            .accessibilityLabel(Language.chinese
+                ? "\(kind.title)还剩 \(ClockFormat.words(max(0, Int(remain))))"
+                : "\(ClockFormat.words(max(0, Int(remain)))) left in \(kind.title)")
 
             Text(kind.instruction)
                 .font(.title3)
@@ -89,15 +91,15 @@ struct RestOverlayView: View {
                 .multilineTextAlignment(.center)
 
             VStack(spacing: 12) {
-                restButton(model.canFinishRest(kind) ? "休息好了" : "未过半", prominent: true, enabled: model.canFinishRest(kind)) {
+                restButton(model.canFinishRest(kind) ? Language.s("休息好了", "Done") : Language.s("未过半", "Not halfway"), prominent: true, enabled: model.canFinishRest(kind)) {
                     model.finishRest(kind)
                 }
                 .keyboardShortcut(active.count == 1 && model.canFinishRest(kind) ? .defaultAction : nil)
                 HStack(spacing: 12) {
-                    restButton("稍后 5 分钟", prominent: false, enabled: model.canSnooze(kind)) {
+                    restButton(Language.s("稍后 5 分钟", "Later, 5 min"), prominent: false, enabled: model.canSnooze(kind)) {
                         model.snooze(kind, minutes: 5)
                     }
-                    restButton("稍后 10 分钟", prominent: false, enabled: model.canSnooze(kind)) {
+                    restButton(Language.s("稍后 10 分钟", "Later, 10 min"), prominent: false, enabled: model.canSnooze(kind)) {
                         model.snooze(kind, minutes: 10)
                     }
                 }

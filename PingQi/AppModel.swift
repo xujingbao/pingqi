@@ -41,6 +41,27 @@ final class AppModel {
     var penaltyEnabled = true {
         didSet { guard !suppressPersist, penaltyEnabled != oldValue else { return }; persist() }
     }
+    var theme: ThemeChoice = ThemeChoice.stored {
+        didSet {
+            guard theme != oldValue else { return }
+            theme.store()
+            theme.apply()
+        }
+    }
+    var skin: AppSkin = AppSkin.stored {
+        didSet {
+            guard skin != oldValue else { return }
+            skin.store()
+        }
+    }
+    var languageChoice: LanguageChoice = Language.choice {
+        didSet {
+            guard languageChoice != oldValue else { return }
+            Language.choice = languageChoice
+            Language.retitle()
+            applyLoginStatus()
+        }
+    }
     private(set) var penaltyLevel: [ReminderKind: Int] = [:]
     private(set) var snoozeCount: [ReminderKind: Int] = [:]
 
@@ -88,6 +109,7 @@ final class AppModel {
         normalize()
         suppressPersist = false
         persist()
+        Language.modelDidFinishLaunching()
     }
 
     func start() {
@@ -128,7 +150,7 @@ final class AppModel {
                 try SMAppService.mainApp.unregister()
             }
         } catch {
-            failure = "没能更新登录项。可以把屏憩拖进「应用程序」文件夹后再试。"
+            failure = Language.s("没能更新登录项。可以把屏憩拖进「应用程序」文件夹后再试。", "The login item could not be changed. Move PingQi into Applications and try again.")
         }
         applyLoginStatus(failure: failure)
     }
@@ -141,18 +163,19 @@ final class AppModel {
     var headerSubtitle: String {
         _ = tick
         if isPaused, let pauseUntil {
-            return "暂停到 \(Self.hourMinute.string(from: pauseUntil))"
+            let time = Self.hourMinute.string(from: pauseUntil)
+            return Language.chinese ? "暂停到 \(time)" : "Paused until \(time)"
         }
         if !eyesEnabled && !standEnabled {
-            return "两个提醒都关着"
+            return Language.s("两个提醒都关着", "Both reminders are off")
         }
         if screenLocked {
-            return "锁屏时先不弹出"
+            return Language.s("锁屏时先不弹出", "Waiting while the screen is locked")
         }
         if isQuiet(at: tick) {
-            return "免打扰中，到点不弹出"
+            return Language.s("免打扰中，到点不弹出", "Do Not Disturb. Nothing pops up")
         }
-        return "到点会弹出休息卡片"
+        return Language.s("到点会弹出休息卡片", "A rest card appears when it’s time")
     }
 
     var menuSymbol: String {
@@ -167,7 +190,7 @@ final class AppModel {
 
     var menuTitle: String {
         _ = tick
-        if !eyesEnabled && !standEnabled || isPaused { return isPaused ? "暂停" : "" }
+        if !eyesEnabled && !standEnabled || isPaused { return isPaused ? Language.s("暂停", "Paused") : "" }
         if let kind = restingPriority {
             return ClockFormat.menu(restRemaining(kind), precise: true)
         }
@@ -178,15 +201,17 @@ final class AppModel {
     }
 
     var menuAccessibilityLabel: String {
-        if !eyesEnabled && !standEnabled { return "屏憩，提醒已关闭" }
-        if isPaused { return "屏憩已暂停" }
+        if !eyesEnabled && !standEnabled { return Language.s("屏憩，提醒已关闭", "PingQi, reminders off") }
+        if isPaused { return Language.s("屏憩已暂停", "PingQi is paused") }
         if let kind = restingPriority {
-            return "屏憩，\(kind.title)还剩 \(ClockFormat.words(max(0, Int(restRemaining(kind)))))"
+            let left = ClockFormat.words(max(0, Int(restRemaining(kind))))
+            return Language.chinese ? "屏憩，\(kind.title)还剩 \(left)" : "PingQi, \(left) left in \(kind.title)"
         }
         if let kind = upcomingPriority {
-            return "屏憩，距离\(kind.title) \(ClockFormat.words(max(0, Int(timeUntil(kind)))))"
+            let wait = ClockFormat.words(max(0, Int(timeUntil(kind))))
+            return Language.chinese ? "屏憩，距离\(kind.title) \(wait)" : "PingQi, \(kind.title) in \(wait)"
         }
-        return "屏憩"
+        return Language.s("屏憩", "PingQi")
     }
 
     func isEnabled(_ kind: ReminderKind) -> Bool {
@@ -203,21 +228,21 @@ final class AppModel {
     }
 
     func phaseLabel(for kind: ReminderKind) -> String {
-        if !isEnabled(kind) { return "未开启" }
-        if isPaused { return "已暂停" }
-        if isResting(kind) { return "正在休息" }
-        if screenLocked { return "锁屏后继续" }
-        if isQuiet(at: tick) { return "免打扰中" }
-        return "距离下次"
+        if !isEnabled(kind) { return Language.s("未开启", "Off") }
+        if isPaused { return Language.s("已暂停", "Paused") }
+        if isResting(kind) { return Language.s("正在休息", "Resting") }
+        if screenLocked { return Language.s("锁屏后继续", "After unlock") }
+        if isQuiet(at: tick) { return Language.s("免打扰中", "Do Not Disturb") }
+        return Language.s("距离下次", "Until next")
     }
 
     func primaryLabel(for kind: ReminderKind) -> String {
-        if !isEnabled(kind) { return "已关闭" }
+        if !isEnabled(kind) { return Language.s("已关闭", "Off") }
         if isResting(kind) { return ClockFormat.short(restRemaining(kind)) }
         if isPaused {
             if let rest = frozenRest[kind] { return ClockFormat.short(rest) }
             if let count = frozenCountdown[kind] { return ClockFormat.short(count) }
-            return "暂停"
+            return Language.s("暂停", "Paused")
         }
         if nextFire[kind] != nil {
             return ClockFormat.short(timeUntil(kind))
@@ -228,10 +253,13 @@ final class AppModel {
     func scheduleLine(_ kind: ReminderKind) -> String {
         let minutes = max(1, Int((effectiveInterval(kind) / 60).rounded()))
         let rest = Int(restDuration(kind).rounded())
-        let line = "每 \(minutes) 分钟 · \(kind.restVerb) \(ClockFormat.words(rest))"
+        let restWords = ClockFormat.words(rest)
+        let line = Language.chinese
+            ? "每 \(minutes) 分钟 · \(kind.restVerb) \(restWords)"
+            : "Every \(minutes) min · \(kind.restVerb) \(restWords)"
         let level = penaltyLevel[kind] ?? 0
         if penaltyEnabled, level > 0 {
-            return line + " · 拖延 \(level)"
+            return Language.chinese ? line + " · 拖延 \(level)" : line + " · postponed \(level)"
         }
         return line
     }
@@ -251,18 +279,26 @@ final class AppModel {
     func penaltyNote(_ kind: ReminderKind) -> String? {
         guard isResting(kind) else { return nil }
         if heldRest.contains(kind), restRemaining(kind) <= 0 {
-            return "时间到了，自己结束"
+            return Language.s("时间到了，自己结束", "Time is up. End it yourself.")
         }
         guard penaltyEnabled else { return nil }
-        if !canFinishRest(kind) { return "过半才能结束" }
-        if !canSnooze(kind) { return "这轮不能再稍后" }
+        if !canFinishRest(kind) { return Language.s("过半才能结束", "End it after halfway") }
+        if !canSnooze(kind) { return Language.s("这轮不能再稍后", "This round can’t be postponed again") }
         let level = penaltyLevel[kind] ?? 0
-        if level > 0 { return "拖延 \(level) 次，下次更早、休息更长" }
-        return "稍后或提前结束会让下次更早、休息更长"
+        if level > 0 {
+            return Language.chinese
+                ? "拖延 \(level) 次，下次更早、休息更长"
+                : "Postponed \(level) time\(level == 1 ? "" : "s"). The next one comes sooner and lasts longer."
+        }
+        return Language.s("稍后或提前结束会让下次更早、休息更长", "Postponing or ending early makes the next one sooner and longer.")
     }
 
     func restLine(_ kind: ReminderKind) -> String {
-        restPrompt[kind] ?? kind.overlayTitle
+        if let index = promptIndex[kind] {
+            let lines = kind.prompts
+            if lines.indices.contains(index) { return lines[index] }
+        }
+        return kind.overlayTitle
     }
 
     func restRemaining(_ kind: ReminderKind) -> TimeInterval {
@@ -885,7 +921,7 @@ final class AppModel {
             launchAtLoginMessage = nil
         case .requiresApproval:
             launchAtLoginOn = true
-            launchAtLoginMessage = "请到「系统设置 → 通用 → 登录项与扩展」里允许屏憩。"
+            launchAtLoginMessage = Language.s("请到「系统设置 → 通用 → 登录项与扩展」里允许屏憩。", "Allow PingQi in System Settings → General → Login Items & Extensions.")
         default:
             launchAtLoginOn = false
             launchAtLoginMessage = failure
