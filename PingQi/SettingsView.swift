@@ -220,6 +220,8 @@ struct SettingsView: View {
                 .font(.title.weight(.semibold))
             Text(Language.chinese ? "版本 \(appVersion)" : "Version \(appVersion)")
                 .foregroundStyle(.secondary)
+            UpdateControls(chinese: Language.chinese)
+                .padding(.top, 4)
             Text(Language.s("到点提醒你看远处，站起来走一走。", "When it’s time, look far, then stand and walk."))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

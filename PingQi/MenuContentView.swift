@@ -19,6 +19,7 @@ struct MenuBarLabel: View {
 
 struct MenuContentView: View {
     @Bindable var model: AppModel
+    private let updates = UpdateCenter.shared
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -26,6 +27,13 @@ struct MenuContentView: View {
             header
             ReminderCard(kind: .eyes, model: model, enabled: $model.eyesEnabled)
             ReminderCard(kind: .stand, model: model, enabled: $model.standEnabled)
+            if case .available(let version, let url) = updates.state {
+                Button(Language.s("有新版本 \(version)", "Version \(version) is available")) {
+                    updates.open(url)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
             Divider()
             footer
         }

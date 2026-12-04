@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         AppModel.shared.start()
+        UpdateCenter.shared.check(reportFailure: false)
         RestHotKey.install()
         DispatchQueue.main.async {
             RestHotKey.reinstall()
