@@ -43,8 +43,10 @@ struct RestOverlayView: View {
                 startRadius: 80,
                 endRadius: 520
             )
-            HStack(alignment: .center, spacing: 72) {
-                ForEach(active) { kind in
+            Group {
+                if active.count > 1 {
+                    combined
+                } else if let kind = active.first {
                     block(kind)
                 }
             }
@@ -52,65 +54,114 @@ struct RestOverlayView: View {
         }
     }
 
-    private func block(_ kind: ReminderKind) -> some View {
-        let remain = model.restRemaining(kind)
-        let total = model.restDuration(kind)
-        let fraction = total > 0 ? max(0, min(1, remain / total)) : 0
-        let ring: CGFloat = active.count > 1 ? 180 : 240
-        let timeSize: CGFloat = active.count > 1 ? 48 : 68
+    /// 两项同时出现时共用一个倒计时，取还剩更久的那一项。
+    private var clockKind: ReminderKind {
+        active.max { model.restRemaining($0) < model.restRemaining($1) } ?? .eyes
+    }
 
-        return VStack(spacing: 22) {
-            Text(Language.s("屏憩", "PingQi"))
-                .font(.caption.weight(.medium))
-                .tracking(6)
-                .foregroundStyle(.white.opacity(0.82))
-            Text(model.restLine(kind))
-                .font(.system(size: 28, weight: .semibold))
-                .foregroundStyle(.white)
-
-            ZStack {
-                Circle()
-                    .stroke(.white.opacity(0.28), lineWidth: 3)
-                Circle()
-                    .trim(from: 0, to: fraction)
-                    .stroke(.white, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                Text(ClockFormat.short(remain))
-                    .font(.system(size: timeSize, weight: .medium, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(.white)
-            }
-            .frame(width: ring, height: ring)
-            .accessibilityLabel(Language.chinese
-                ? "\(kind.title)还剩 \(ClockFormat.words(max(0, Int(remain))))"
-                : "\(ClockFormat.words(max(0, Int(remain)))) left in \(kind.title)")
-
-            Text(kind.instruction)
-                .font(.title3)
-                .foregroundStyle(.white.opacity(0.92))
-                .multilineTextAlignment(.center)
-
-            VStack(spacing: 12) {
-                restButton(model.canFinishRest(kind) ? Language.s("休息好了", "Done") : Language.s("未过半", "Not halfway"), prominent: true, enabled: model.canFinishRest(kind)) {
-                    model.finishRest(kind)
-                }
-                .keyboardShortcut(active.count == 1 && model.canFinishRest(kind) ? .defaultAction : nil)
-                HStack(spacing: 12) {
-                    restButton(Language.s("稍后 5 分钟", "Later, 5 min"), prominent: false, enabled: model.canSnooze(kind)) {
-                        model.snooze(kind, minutes: 5)
-                    }
-                    restButton(Language.s("稍后 10 分钟", "Later, 10 min"), prominent: false, enabled: model.canSnooze(kind)) {
-                        model.snooze(kind, minutes: 10)
-                    }
-                }
-                if let note = model.penaltyNote(kind) {
-                    Text(note)
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.78))
+    private var combined: some View {
+        VStack(spacing: 28) {
+            brand
+            HStack(alignment: .center, spacing: 36) {
+                scene(active[0])
+                countdown(clockKind, diameter: 240, timeSize: 68)
+                if active.count > 1 {
+                    scene(active[1])
                 }
             }
         }
         .shadow(color: .black.opacity(0.35), radius: 10, y: 2)
+    }
+
+    private func block(_ kind: ReminderKind) -> some View {
+        VStack(spacing: 22) {
+            brand
+            Text(model.restLine(kind))
+                .font(.system(size: 28, weight: .semibold))
+                .foregroundStyle(.white)
+            countdown(kind, diameter: 240, timeSize: 68)
+            Text(kind.instruction)
+                .font(.title3)
+                .foregroundStyle(.white.opacity(0.92))
+                .multilineTextAlignment(.center)
+            actions(kind)
+        }
+        .shadow(color: .black.opacity(0.35), radius: 10, y: 2)
+    }
+
+    private func scene(_ kind: ReminderKind) -> some View {
+        VStack(spacing: 22) {
+            Text(model.restLine(kind))
+                .font(.system(size: 28, weight: .semibold))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+            Text(kind.instruction)
+                .font(.title3)
+                .foregroundStyle(.white.opacity(0.92))
+                .multilineTextAlignment(.center)
+            actions(kind)
+        }
+        .frame(maxWidth: 320)
+    }
+
+    private var brand: some View {
+        Text(Language.s("屏憩", "PingQi"))
+            .font(.caption.weight(.medium))
+            .tracking(6)
+            .foregroundStyle(.white.opacity(0.82))
+    }
+
+    private func countdown(_ kind: ReminderKind, diameter: CGFloat, timeSize: CGFloat) -> some View {
+        let remain = model.restRemaining(kind)
+        let total = model.restDuration(kind)
+        let fraction = total > 0 ? max(0, min(1, remain / total)) : 0
+        return ZStack {
+            Circle()
+                .stroke(.white.opacity(0.28), lineWidth: 3)
+            Circle()
+                .trim(from: 0, to: fraction)
+                .stroke(.white, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            Text(ClockFormat.short(remain))
+                .font(.system(size: timeSize, weight: .medium, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+        }
+        .frame(width: diameter, height: diameter)
+        .accessibilityLabel(clockLabel(remain))
+    }
+
+    private func clockLabel(_ remain: TimeInterval) -> String {
+        let seconds = max(0, Int(remain))
+        if Language.chinese {
+            let names = active.map(\.title).joined(separator: "、")
+            return "\(names)还剩 \(ClockFormat.words(seconds))"
+        }
+        let names = active.map(\.title).joined(separator: ", ")
+        return "\(ClockFormat.words(seconds)) left for \(names)"
+    }
+
+    private func actions(_ kind: ReminderKind) -> some View {
+        VStack(spacing: 12) {
+            restButton(model.canFinishRest(kind) ? Language.s("休息好了", "Done") : Language.s("未过半", "Not halfway"), prominent: true, enabled: model.canFinishRest(kind)) {
+                model.finishRest(kind)
+            }
+            .keyboardShortcut(active.count == 1 && model.canFinishRest(kind) ? .defaultAction : nil)
+            HStack(spacing: 12) {
+                restButton(Language.s("稍后 5 分钟", "Later, 5 min"), prominent: false, enabled: model.canSnooze(kind)) {
+                    model.snooze(kind, minutes: 5)
+                }
+                restButton(Language.s("稍后 10 分钟", "Later, 10 min"), prominent: false, enabled: model.canSnooze(kind)) {
+                    model.snooze(kind, minutes: 10)
+                }
+            }
+            if let note = model.penaltyNote(kind) {
+                Text(note)
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.78))
+                    .multilineTextAlignment(.center)
+            }
+        }
     }
 
     private func restButton(_ title: String, prominent: Bool, enabled: Bool = true, action: @escaping () -> Void) -> some View {
