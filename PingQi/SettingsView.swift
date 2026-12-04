@@ -10,6 +10,7 @@ private enum SettingsTab: Hashable {
 struct SettingsView: View {
     @Bindable var model: AppModel
     @State private var tab = SettingsTab.reminders
+    @State private var aboutEntry = 0
 
     var body: some View {
         TabView(selection: $tab) {
@@ -20,11 +21,15 @@ struct SettingsView: View {
                 .tag(SettingsTab.background)
                 .tabItem { Label("背景", systemImage: "photo.on.rectangle") }
             aboutPage
+                .id(aboutEntry)
                 .tag(SettingsTab.about)
                 .tabItem { Label("关于", systemImage: "info.circle") }
         }
         .frame(minWidth: 560, idealWidth: 680, minHeight: 640)
         .onAppear { model.refreshSystemStatus() }
+        .onChange(of: tab) { _, new in
+            if new == .about { aboutEntry += 1 }
+        }
     }
 
     private var reminderPage: some View {
@@ -173,6 +178,13 @@ struct SettingsView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 320)
                 .padding(.top, 6)
+            RisingLines(paragraphs: [
+                "《素问》里写着五劳所伤：久视伤血，久坐伤肉。眼睛停在一处太久，人坐在椅子上太久，都是劳。",
+                "屏憩只做这两下。看远处，让眼睛换一个距离。站起来走一走，让人离开椅子。不计数，也不评分。停完再继续。",
+                "工作越来越在屏幕里完成，人却更难从屏幕前走开。到点这一憩，是把眼睛和人先请开一会儿。",
+            ])
+            .frame(maxWidth: 380)
+            .padding(.top, 22)
             Text("© 2026 UEC Studio")
                 .font(.callout)
                 .foregroundStyle(.secondary)
