@@ -1,0 +1,36 @@
+<UserControl x:Class="PingQi.Views.ReminderCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border x:Name="Root" CornerRadius="14" Padding="12">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid Width="32" Height="32" VerticalAlignment="Center">
+                    <Ellipse x:Name="IconBack" />
+                    <Path x:Name="IconPath" Width="16" Height="16" StrokeThickness="1.5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                </Grid>
+                <StackPanel Grid.Column="1" Margin="10,0,4,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="TitleText" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PqText}" />
+                    <TextBlock x:Name="ScheduleText" FontSize="11.5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource PqSecondary}" />
+                </StackPanel>
+                <CheckBox x:Name="EnabledBox" Grid.Column="2" MinWidth="0" Padding="0" VerticalAlignment="Center"
+                          Click="OnToggle" />
+            </Grid>
+            <Grid Margin="0,8,0,0">
+                <TextBlock x:Name="PhaseText" FontSize="11.5" VerticalAlignment="Bottom" Margin="0,0,0,5"
+                           Foreground="{DynamicResource PqSecondary}" />
+                <TextBlock x:Name="PrimaryText" HorizontalAlignment="Right" FontSize="26" FontWeight="SemiBold" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <Button x:Name="MainButton" MinWidth="72" Click="OnMain" />
+                <Button x:Name="ResetButton" MinWidth="64" Margin="8,0,0,0" Click="OnReset" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -36,4 +36,12 @@ xcodebuild -project PingQi.xcodeproj -scheme PingQi -configuration Debug build
 
 推送 `v*` 标签时，GitHub Actions 会打 Release 包并发布。
 
+## Windows
+
+Windows 版在 `windows/PingQi`，用 .NET 10 WPF 写，需要 Windows 10 或更高版本。图标在任务栏通知区域：左键打开面板，右键打开菜单。热键是 `Ctrl+Alt+L`。背景可选山水插画或这台电脑的桌面壁纸。
+
+安装包是 `PingQi-<版本>-Windows.zip`，解压后直接运行 `PingQi.exe`，不需要另装 .NET。设置存在 `%APPDATA%\PingQi\settings.json`。
+
+`.github/workflows/release-windows.yml` 在推送 `v*` 或 `win-v*` 标签时，先在 `windows-latest` 上构建，再由 `xcode-27` 传到站点。
+
 © 2026 UEC Studio

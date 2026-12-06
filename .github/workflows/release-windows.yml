@@ -1,0 +1,70 @@
+name: Release Windows
+
+on:
+  push:
+    tags:
+      - "v*"
+      - "win-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Windows
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        id: build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $version = "${{ github.ref_name }}" -replace '^(win-)?v', ''
+          dotnet publish windows/PingQi/PingQi.csproj -c Release "-p:Version=$version" -o out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path out/PingQi.exe)) {
+            Write-Output "::error::没有找到 PingQi.exe"
+            Get-ChildItem out | ForEach-Object { Write-Output "::error::$($_.Name)" }
+            exit 1
+          }
+          New-Item -ItemType Directory -Force pkg/PingQi | Out-Null
+          Copy-Item out/PingQi.exe pkg/PingQi/
+          Compress-Archive -Path pkg/PingQi -DestinationPath "PingQi-$version-Windows.zip"
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-zip
+          path: PingQi-*-Windows.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish
+    needs: package
+    runs-on: xcode-27
+    steps:
+      - name: Download
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-zip
+
+      - name: Publish
+        run: |
+          set -euo pipefail
+          version="${{ needs.package.outputs.version }}"
+          zip="PingQi-${version}-Windows.zip"
+          remote="/opt/1panel/www/sites/uecstudio/index/pingqi/${zip}"
+          scp -o BatchMode=yes "$zip" "601127-work:/tmp/uec-pingqi-${version}-win-zip"
+          ssh -o BatchMode=yes 601127-work "sudo -n cp /tmp/uec-pingqi-${version}-win-zip ${remote} && sudo -n chmod 644 ${remote}"

@@ -3,3 +3,5 @@ DerivedData/
 .DS_Store
 *.xcuserstate
 xcuserdata/
+windows/**/bin/
+windows/**/obj/

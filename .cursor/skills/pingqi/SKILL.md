@@ -42,6 +42,16 @@ description: >-
 - 若产物里没有 `AppIcon.icns` 或 `Assets.car`，在远端用 `xcrun actool` 补上。`xcodebuild` 曾经漏过这两项。
 - 工作流的发布步骤用 `scp` 把 zip 传到 `601127-work:/tmp/`，再 `sudo -n cp` 进站点目录。runner 上要能以 `601127-work` 连到这台服务器。不要 `gh release create`。
 
+## Windows
+
+- 代码在 `windows/PingQi`，.NET 10 WPF，托盘用 WinForms `NotifyIcon`。逻辑按 `AppModel.swift` 逐项移植，改 macOS 的计时或文案时两边一起改。
+- 热键 `Ctrl+Alt+L`（`Win+L` 是系统锁屏，`Ctrl+L` 和浏览器冲突）。`RegisterHotKey` 挂在只收消息的窗口上，失败重试 8 次，间隔 0.4 秒。
+- 面板和设置窗口用 Fluent `ThemeMode`。休息卡片自绘，不套主题。窗口按物理像素用 `SetWindowPos` 铺满每块屏幕。
+- 状态在 `%APPDATA%\PingQi\settings.json`。锁屏用 `SystemEvents.SessionSwitch`。
+- 发版：`.github/workflows/release-windows.yml`，推 `v*` 时与 macOS 一起出包。只发 Windows 时推 `win-v<版本>`。`windows-latest` 构建，`xcode-27` 用 scp 传 `PingQi-<版本>-Windows.zip` 到站点。版本号来自标签。
+- `version.json` 里 Windows 读 `windows.version` 和 `windows.url`，macOS 不读这一段。
+- 本机编译检查：`~/.dotnet/dotnet build windows/PingQi -p:SelfContained=false -p:RuntimeIdentifier= -p:PublishSingleFile=false --source https://mirrors.cloud.tencent.com/nuget/`。nuget.org 在这台机器上常断。不要在本机 publish 打包。
+
 ## 不要放进仓库
 
 系统壁纸和自然景观原片属于 Apple。山水在应用资源里。自然景观缓存到 `~/Library/Application Support/PingQi/Aerials/`，一次只缓存一支。
