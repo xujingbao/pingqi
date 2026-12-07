@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   package:
@@ -68,3 +69,22 @@ jobs:
           remote="/opt/1panel/www/sites/uecstudio/index/pingqi/${zip}"
           scp -o BatchMode=yes "$zip" "601127-work:/tmp/uec-pingqi-${version}-win-zip"
           ssh -o BatchMode=yes 601127-work "sudo -n cp /tmp/uec-pingqi-${version}-win-zip ${remote} && sudo -n chmod 644 ${remote}"
+
+  report:
+    name: Report
+    needs: [package, publish]
+    if: always()
+    runs-on: xcode-27
+    steps:
+      - name: Report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          log="pingqi-windows-ci.log"
+          {
+            echo "ref=${GITHUB_REF_NAME} run=${GITHUB_RUN_ID}"
+            echo "package=${{ needs.package.result }} publish=${{ needs.publish.result }}"
+            gh run view "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --log-failed 2>&1 | tail -n 300
+          } > "$log"
+          scp -o BatchMode=yes "$log" "601127-work:/tmp/$log"
