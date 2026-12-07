@@ -48,7 +48,9 @@ description: >-
 - 热键 `Ctrl+Alt+L`（`Win+L` 是系统锁屏，`Ctrl+L` 和浏览器冲突）。`RegisterHotKey` 挂在只收消息的窗口上，失败重试 8 次，间隔 0.4 秒。
 - 面板和设置窗口用 Fluent `ThemeMode`。休息卡片自绘，不套主题。窗口按物理像素用 `SetWindowPos` 铺满每块屏幕。
 - 状态在 `%APPDATA%\PingQi\settings.json`。锁屏用 `SystemEvents.SessionSwitch`。
-- 发版：`.github/workflows/release-windows.yml`，推 `v*` 时与 macOS 一起出包。只发 Windows 时推 `win-v<版本>`。`windows-latest` 构建，`xcode-27` 用 scp 传 `PingQi-<版本>-Windows.zip` 到站点。版本号来自标签。
+- 发版：`.github/workflows/release-windows.yml`，推 `v*` 时与 macOS 一起出包。只发 Windows 时推 `win-v<版本>`。`windows-latest` 构建后把 `PingQi-<版本>-Windows.zip` 挂到同名 GitHub Release，只作中转。版本号来自标签。
+- 仓库已公开。`xcode-27` 是 GitHub 托管 runner，上面没有 `601127-work`，工作流里 scp 一定失败。包由服务器自己拉：`ssh 601127-work 'cd /tmp && curl -fsSL --noproxy "*" -o uec-pingqi-win.zip https://github.com/xujingbao/pingqi/releases/download/<tag>/PingQi-<版本>-Windows.zip'`，再 `sudo -n cp` 进站点目录、`chmod 644`。拉完用 `sha256sum` 与 Release 资产的 digest 比对。
+- 查 Actions：`curl https://api.github.com/repos/xujingbao/pingqi/actions/runs`，不用登录 `gh`。
 - `version.json` 里 Windows 读 `windows.version` 和 `windows.url`，macOS 不读这一段。
 - 本机编译检查：`~/.dotnet/dotnet build windows/PingQi -p:SelfContained=false -p:RuntimeIdentifier= -p:PublishSingleFile=false --source https://mirrors.cloud.tencent.com/nuget/`。nuget.org 在这台机器上常断。不要在本机 publish 打包。
 

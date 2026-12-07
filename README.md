@@ -42,6 +42,6 @@ Windows 版在 `windows/PingQi`，用 .NET 10 WPF 写，需要 Windows 10 或更
 
 安装包是 `PingQi-<版本>-Windows.zip`，解压后直接运行 `PingQi.exe`，不需要另装 .NET。设置存在 `%APPDATA%\PingQi\settings.json`。
 
-`.github/workflows/release-windows.yml` 在推送 `v*` 或 `win-v*` 标签时，先在 `windows-latest` 上构建，再由 `xcode-27` 传到站点。
+`.github/workflows/release-windows.yml` 在推送 `v*` 或 `win-v*` 标签时，在 `windows-latest` 上构建，并把 zip 挂到同名 Release 作中转，再放到站点。
 
 © 2026 UEC Studio
